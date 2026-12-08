@@ -5,6 +5,7 @@ import {
   contactFormSchema,
   INQUIRY_TYPES,
   type ContactFormFields,
+  type InquiryType,
 } from "./schema";
 import {
   FileField,
@@ -51,6 +52,16 @@ const SHOWS_PHONE_FIELD = new Set([
   "Recruitment / Hiring",
   "Submit Resume",
 ]);
+
+// What visitors read in the Inquiry Type select. Only the visible text changes:
+// the submitted value (Worker, Zapier paths, GA4 `inquiry_type`) stays the
+// INQUIRY_TYPES entry. "Hiring" alone steers job seekers to Submit Resume.
+const INQUIRY_TYPE_LABELS: Readonly<Record<InquiryType, string>> = {
+  "Recruitment / Hiring": "Hiring",
+  Consulting: "Consulting",
+  "General Question": "General Question",
+  "Submit Resume": "Submit Resume",
+};
 
 const RESUME_ACCEPT = ALLOWED_RESUME_EXTENSIONS.join(",");
 
@@ -243,6 +254,7 @@ export function ContactForm({ endpoint, source }: ContactFormProps) {
           label="Inquiry Type"
           placeholder="Select an option"
           options={INQUIRY_TYPES}
+          optionLabels={INQUIRY_TYPE_LABELS}
           error={errors.inquiryType?.message}
           name={inquiryReg.name}
           ref={inquiryReg.ref}

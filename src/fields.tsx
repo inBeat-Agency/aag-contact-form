@@ -83,11 +83,22 @@ type SelectFieldProps = {
   error?: string;
   placeholder?: string;
   options: readonly string[];
+  /** Visible text per option; the submitted value stays the option itself. */
+  optionLabels?: Readonly<Record<string, string>>;
 } & SelectHTMLAttributes<HTMLSelectElement>;
 
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
   function SelectField(
-    { id, label, optional, error, placeholder, options, ...selectProps },
+    {
+      id,
+      label,
+      optional,
+      error,
+      placeholder,
+      options,
+      optionLabels,
+      ...selectProps
+    },
     ref,
   ) {
     return (
@@ -107,7 +118,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
           </option>
           {options.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {optionLabels?.[option] ?? option}
             </option>
           ))}
         </select>
