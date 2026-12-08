@@ -237,7 +237,7 @@ always sent.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `inquiryType` | string | always | One of: `Recruitment / Hiring`, `Consulting`, `General Question`, `Submit Resume` |
+| `inquiryType` | string | always | One of: `Recruitment / Hiring`, `Consulting`, `General Question`, `Submit Resume`. The select shows `Recruitment / Hiring` as **Hiring**; only the visible text differs, the submitted value does not |
 | `firstName` | string | always | |
 | `lastName` | string | always | |
 | `workEmail` | string | always | Valid email |
@@ -708,7 +708,8 @@ failure, on an error outcome, or on the honeypot fake success.
 
 No PII is ever pushed. The event name and keys are a **public contract with
 GTM** — renaming any of them breaks tracking unless GTM changes in the same
-release.
+release. `inquiry_type` carries the submitted value, not the visible option
+text: a visitor who picks **Hiring** pushes `Recruitment / Hiring`.
 
 Expected GTM setup (container `GTM-59KZSPX7`):
 

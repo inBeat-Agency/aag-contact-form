@@ -915,6 +915,61 @@ describe("ContactForm — analytics (GTM dataLayer)", () => {
   });
 });
 
+describe("ContactForm — Hiring option label", () => {
+  afterEach(() => {
+    delete window.dataLayer;
+  });
+
+  it("shows Hiring as the visible text while keeping the submitted value", () => {
+    renderForm();
+    const options = within(
+      screen.getByRole("combobox", { name: "Inquiry Type" }),
+    ).getAllByRole("option") as HTMLOptionElement[];
+
+    expect(options.map((option) => [option.textContent, option.value])).toEqual([
+      ["Select an option", ""],
+      ["Hiring", "Recruitment / Hiring"],
+      ["Consulting", "Consulting"],
+      ["General Question", "General Question"],
+      ["Submit Resume", "Submit Resume"],
+    ]);
+    expect(screen.queryByText("Recruitment / Hiring")).not.toBeInTheDocument();
+  });
+
+  it("submits and tracks Recruitment / Hiring when the visitor picks Hiring", async () => {
+    delete window.dataLayer;
+    renderForm();
+    const user = userEvent.setup();
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Inquiry Type" }),
+      screen.getByRole("option", { name: "Hiring" }),
+    );
+    await user.type(screen.getByLabelText("First Name"), "Jane");
+    await user.type(screen.getByLabelText("Last Name"), "Smith");
+    await user.type(screen.getByLabelText("Work Email"), "jane@company.com");
+    await user.type(screen.getByLabelText("Title"), "Head of Talent");
+    await user.type(screen.getByLabelText("Company"), "Acme");
+    await user.type(
+      screen.getByLabelText("How can we help you?"),
+      "We are hiring engineers.",
+    );
+
+    await user.click(screen.getByRole("button", { name: /submit/i }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Thanks!");
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect((init.body as FormData).get("inquiryType")).toBe(
+      "Recruitment / Hiring",
+    );
+    expect(window.dataLayer).toContainEqual(
+      expect.objectContaining({
+        event: "aag_form_submit",
+        inquiry_type: "Recruitment / Hiring",
+      }),
+    );
+  });
+});
+
 describe("ContactForm — attribution hidden fields", () => {
   function setReferrer(referrer: string) {
     Object.defineProperty(document, "referrer", {
