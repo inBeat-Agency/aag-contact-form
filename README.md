@@ -301,7 +301,7 @@ never converted to PDF.
 |---|---|
 | Provider | [Resend](https://resend.com) REST API, `POST https://api.resend.com/emails` |
 | From | `AAG Website <resumes@forms.alphaapexgroup.com>` |
-| To | `hello@alphaapexgroup.com` |
+| To | `hello@alphaapexgroup.com` and `aag-health@pod4.resume-forward.loxo.co` (Loxo ATS forward mailbox; Loxo parses the attachment into a candidate), one message |
 | Secret | `RESEND_API_KEY` — a **Worker secret**, never a var |
 | Body | Plain text. No HTML part, and no links at all |
 

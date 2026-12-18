@@ -6,7 +6,7 @@
  * but it makes reading a CV a deliberate act: find the lead, find the link,
  * present a shared credential. Staff asked for the file to arrive where they
  * already are, so this module mails the ORIGINAL bytes, under the ORIGINAL file
- * name, to one fixed address.
+ * name, to fixed addresses: the staff inbox and the Loxo ATS forward mailbox.
  *
  * ---------------------------------------------------------------------------
  * THIS IS A NOTIFICATION, NOT THE DELIVERY CONTRACT. READ THIS BEFORE CHANGING
@@ -51,8 +51,19 @@ export const RESEND_ENDPOINT = "https://api.resend.com/emails";
 export const RESUME_EMAIL_FROM =
   "AAG Website <resumes@forms.alphaapexgroup.com>";
 
-/** The one inbox resumes are delivered to. */
-export const RESUME_EMAIL_TO = "hello@alphaapexgroup.com";
+/**
+ * The fixed recipients of every resume email, sent as one message.
+ *
+ * `hello@` is the staff inbox. The Loxo address is AAG's ATS resume-forward
+ * mailbox: Loxo parses the attachment of whatever lands there and creates the
+ * candidate record, so recruiters no longer import CVs by hand. It sits in `to`
+ * rather than `bcc` because the forward mailbox is built for forwarded mail,
+ * which carries its address in the `To` header.
+ */
+export const RESUME_EMAIL_TO = [
+  "hello@alphaapexgroup.com",
+  "aag-health@pod4.resume-forward.loxo.co",
+] as const;
 
 /** Prefix of the subject line, so an inbox filter has something stable to match. */
 export const RESUME_EMAIL_SUBJECT_PREFIX = "Resume submission: ";
@@ -244,7 +255,7 @@ export async function sendResumeEmail(
       },
       body: JSON.stringify({
         from: RESUME_EMAIL_FROM,
-        to: [RESUME_EMAIL_TO],
+        to: [...RESUME_EMAIL_TO],
         subject: `${RESUME_EMAIL_SUBJECT_PREFIX}${candidateName}`,
         text: bodyText(
           candidateName,
