@@ -30,7 +30,10 @@ const RESEND_PATH = "/emails";
 
 /** Written out by hand. The contract, not `RESUME_EMAIL_FROM` re-read. */
 const EXPECTED_FROM = "AAG Website <resumes@forms.alphaapexgroup.com>";
-const EXPECTED_TO = "hello@alphaapexgroup.com";
+const EXPECTED_TO = [
+  "hello@alphaapexgroup.com",
+  "aag-health@pod4.resume-forward.loxo.co",
+];
 const EXPECTED_SUBJECT_PREFIX = "Resume submission: ";
 
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46]; // "%PDF"
@@ -212,12 +215,12 @@ describe("sendResumeEmail - the outbound request contract", () => {
    * THE SENDER AND RECIPIENT ARE FIXED, AND NEITHER IS DERIVED FROM INPUT.
    *
    * `from` must sit inside the DNS-verified domain or Resend refuses the send;
-   * `to` is the one inbox AAG asked for. An implementation that echoed the
+   * `to` is the inbox and the Loxo ATS forward mailbox AAG asked for. An implementation that echoed the
    * candidate's address into either would mail a stranger's CV to the stranger,
    * so both are compared against literals rather than against anything the
    * message carried.
    */
-  it("sends from the verified sender to the fixed recipient", async () => {
+  it("sends from the verified sender to the fixed recipients, the inbox and the Loxo ATS", async () => {
     const captured = interceptResend();
 
     const { file } = makeFile("cv.pdf", "application/pdf", PDF_MAGIC, 64);
@@ -225,7 +228,7 @@ describe("sendResumeEmail - the outbound request contract", () => {
 
     const payload = sentPayload(captured);
     expect(payload.from).toBe(EXPECTED_FROM);
-    expect(payload.to).toEqual([EXPECTED_TO]);
+    expect(payload.to).toEqual(EXPECTED_TO);
   });
 
   it("keeps the sender and recipient fixed no matter what the candidate typed", async () => {
@@ -241,7 +244,7 @@ describe("sendResumeEmail - the outbound request contract", () => {
 
     const payload = sentPayload(captured);
     expect(payload.from).toBe(EXPECTED_FROM);
-    expect(payload.to).toEqual([EXPECTED_TO]);
+    expect(payload.to).toEqual(EXPECTED_TO);
     expect(captured.body).not.toContain("evil.test<");
   });
 

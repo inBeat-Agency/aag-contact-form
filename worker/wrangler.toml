@@ -179,9 +179,10 @@ RESUME_HOST = "aag-contact-form-worker.inbeat.workers.dev"
 # THE RESUME EMAIL CONTRACT. Read this before deploying.
 #
 # When a submission carries a validated resume, the Worker mails that file - the
-# original bytes, under the original name - to hello@alphaapexgroup.com, sending
-# as "AAG Website <resumes@forms.alphaapexgroup.com>" through Resend's REST API.
-# Both addresses and the endpoint are source constants in
+# original bytes, under the original name - to hello@alphaapexgroup.com and to
+# the Loxo ATS forward mailbox aag-health@pod4.resume-forward.loxo.co, in one
+# message, sending as "AAG Website <resumes@forms.alphaapexgroup.com>" through
+# Resend's REST API. Every address and the endpoint are source constants in
 # `worker/src/resume-email.ts`, because `forms.alphaapexgroup.com` is the
 # DNS-verified sending domain and a `from` outside it is refused by the API.
 #

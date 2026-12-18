@@ -2473,7 +2473,10 @@ const RESEND_API_KEY = "re_worker_test_key_5b3e18";
 /** The published contract, typed out by hand rather than imported. */
 const EXPECTED_RESUME_EMAIL_FROM =
   "AAG Website <resumes@forms.alphaapexgroup.com>";
-const EXPECTED_RESUME_EMAIL_TO = "hello@alphaapexgroup.com";
+const EXPECTED_RESUME_EMAIL_TO = [
+  "hello@alphaapexgroup.com",
+  "aag-health@pod4.resume-forward.loxo.co",
+];
 
 /** The complete, exclusive key set of the delivery diagnostic line. */
 const RESUME_EMAIL_LOG_KEYS = ["resumeEmail"];
@@ -2564,7 +2567,7 @@ describe("POST /submit - a validated resume is mailed to staff as an attachment"
 
     const payload = JSON.parse(captured.body!) as ResendPayload;
     expect(payload.from).toBe(EXPECTED_RESUME_EMAIL_FROM);
-    expect(payload.to).toEqual([EXPECTED_RESUME_EMAIL_TO]);
+    expect(payload.to).toEqual(EXPECTED_RESUME_EMAIL_TO);
   });
 
   /**
@@ -3192,7 +3195,8 @@ describe("POST /submit - the delivery diagnostic names an outcome and nothing el
     // here would stay queued and poison a later test.
     const poisoned = new Error(
       `connect ECONNREFUSED api.resend.com ${RESEND_API_KEY} ` +
-        `jane.doe@example.com Jane-Doe-CV.pdf hello@alphaapexgroup.com`,
+        `jane.doe@example.com Jane-Doe-CV.pdf hello@alphaapexgroup.com ` +
+        `aag-health@pod4.resume-forward.loxo.co`,
     );
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -3216,6 +3220,7 @@ describe("POST /submit - the delivery diagnostic names an outcome and nothing el
       "jane.doe@example.com",
       "Jane-Doe-CV.pdf",
       "hello@alphaapexgroup.com",
+      "aag-health@pod4.resume-forward.loxo.co",
       "resumes@forms.alphaapexgroup.com",
       "api.resend.com",
       "ECONNREFUSED",
